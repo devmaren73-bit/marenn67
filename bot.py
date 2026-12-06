@@ -1,3 +1,4 @@
+import asyncio
 import os
 
 import discord
@@ -121,21 +122,22 @@ async def ensure_member_role(guild: discord.Guild) -> discord.Role | None:
 
 
 async def sync_ranks(member: discord.Member) -> str:
-    """Cine are Pc checker/Anticheater/Anticheater Principal primeste Void staff + Member."""
+    """Toti membrii primesc Member; cine are Pc checker/Anticheater/Anticheater Principal primeste si Void staff."""
     if member.bot:
         return "bot"
     names = {r.name.strip().lower() for r in member.roles}
-    if not (names & SOURCE_RANKS):
-        return "fara grad sursa"
-    wanted = [await ensure_staff_role(member.guild), await ensure_member_role(member.guild)]
+    wanted = [await ensure_member_role(member.guild)]
+    if names & SOURCE_RANKS:
+        wanted.insert(0, await ensure_staff_role(member.guild))
     if not all(wanted):
         return "nu pot crea/gasi rolurile"
     missing = [r for r in wanted if r not in member.roles]
     if not missing:
         return "le are deja"
     try:
-        await member.add_roles(*missing, reason="Grade automate (Pc checker/Anticheater)")
+        await member.add_roles(*missing, reason="Grade automate")
         log(f"[{member.guild.name}] {member}: adaugat {[r.name for r in missing]}")
+        await asyncio.sleep(0.5)  # evita rate limit
         return "adaugat"
     except discord.Forbidden:
         log(f"[{member.guild.name}] FORBIDDEN pentru {member}: rolul botului trebuie sa fie deasupra rolurilor.")
