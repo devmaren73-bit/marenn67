@@ -9,6 +9,15 @@ TOKEN = os.getenv("DISCORD_TOKEN")
 STAFF_ROLE_NAME = "Void Staff"
 MEMBER_ROLE_NAME = "Member"
 MEMBER_ROLE_ALIASES = {"member", "membru", "membri", "members"}
+STAFF_ROLE_ALIASES = {"void staff"}
+# Cine are unul din aceste grade primeste automat Void staff + Member
+SOURCE_RANKS = {"pc checker", "anticheater", "anticheater principal"}
+
+
+def find_role(guild: discord.Guild, names: set) -> discord.Role | None:
+    """Rolul cu numele in `names` (litere mari/mici ignorate); daca sunt mai multe, cel cu cei mai multi membri."""
+    matches = [r for r in guild.roles if r.name.strip().lower() in names]
+    return max(matches, key=lambda r: len(r.members)) if matches else None
 
 intents = discord.Intents.default()
 intents.members = True  # activeaza "Server Members Intent" in Developer Portal
@@ -40,7 +49,7 @@ bot = Bot()
 
 async def ensure_staff_role(guild: discord.Guild) -> discord.Role | None:
     """Gaseste sau creeaza automat rolul Void Staff."""
-    role = discord.utils.get(guild.roles, name=STAFF_ROLE_NAME)
+    role = find_role(guild, STAFF_ROLE_ALIASES)
     if role:
         return role
     try:
@@ -63,7 +72,7 @@ def is_staff(interaction: discord.Interaction) -> bool:
     m = interaction.user
     if m.guild_permissions.administrator:
         return True
-    return any(r.name == STAFF_ROLE_NAME for r in m.roles)
+    return any(r.name.strip().lower() in (STAFF_ROLE_ALIASES | SOURCE_RANKS) for r in m.roles)
 
 
 def staff_only():
@@ -81,6 +90,8 @@ async def on_ready():
     for guild in bot.guilds:
         await ensure_staff_role(guild)
         await ensure_member_role(guild)
+        for m in guild.members:
+            await sync_ranks(m)
 
 
 @bot.event
@@ -91,14 +102,36 @@ async def on_guild_join(guild: discord.Guild):
 
 async def ensure_member_role(guild: discord.Guild) -> discord.Role | None:
     """Gaseste rolul Member/Membru existent (orice litere) sau il creeaza."""
-    for role in guild.roles:
-        if role.name.strip().lower() in MEMBER_ROLE_ALIASES:
-            return role
+    role = find_role(guild, MEMBER_ROLE_ALIASES)
+    if role:
+        return role
     try:
         return await guild.create_role(name=MEMBER_ROLE_NAME, reason="Creat automat de bot")
     except discord.Forbidden:
         print(f"[{guild.name}] Nu pot crea rolul Member (lipseste Manage Roles).")
         return None
+
+
+async def sync_ranks(member: discord.Member):
+    """Cine are Pc checker/Anticheater/Anticheater Principal primeste Void staff + Member."""
+    if member.bot:
+        return
+    names = {r.name.strip().lower() for r in member.roles}
+    if not (names & SOURCE_RANKS):
+        return
+    wanted = [await ensure_staff_role(member.guild), await ensure_member_role(member.guild)]
+    missing = [r for r in wanted if r and r not in member.roles]
+    if missing:
+        try:
+            await member.add_roles(*missing, reason="Grade automate (Pc checker/Anticheater)")
+        except discord.Forbidden:
+            print(f"[{member.guild.name}] Rolul botului trebuie sa fie deasupra rolurilor Void staff/Member.")
+
+
+@bot.event
+async def on_member_update(before: discord.Member, after: discord.Member):
+    if before.roles != after.roles:
+        await sync_ranks(after)
 
 
 @bot.event
