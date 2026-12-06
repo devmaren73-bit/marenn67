@@ -28,6 +28,23 @@ intents = discord.Intents.default()
 intents.members = True  # activeaza "Server Members Intent" in Developer Portal
 
 
+async def keepalive():
+    """Se viziteaza singur la fiecare 10 minute ca Render (plan gratuit) sa nu adoarma."""
+    import aiohttp
+
+    url = os.getenv("RENDER_EXTERNAL_URL")
+    if not url:
+        return
+    async with aiohttp.ClientSession() as session:
+        while True:
+            await asyncio.sleep(600)
+            try:
+                async with session.get(url, timeout=aiohttp.ClientTimeout(total=30)) as r:
+                    log(f"keepalive {r.status}")
+            except Exception as e:
+                log(f"keepalive eroare: {e}")
+
+
 class OwnerOnlyTree(app_commands.CommandTree):
     """Doar owner-ul serverului poate folosi comenzile botului."""
 
@@ -58,6 +75,7 @@ class Bot(discord.Client):
             runner = web.AppRunner(app)
             await runner.setup()
             await web.TCPSite(runner, "0.0.0.0", int(port)).start()
+            asyncio.create_task(keepalive())
 
 
 bot = Bot()
