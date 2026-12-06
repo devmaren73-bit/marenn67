@@ -28,10 +28,21 @@ intents = discord.Intents.default()
 intents.members = True  # activeaza "Server Members Intent" in Developer Portal
 
 
+class OwnerOnlyTree(app_commands.CommandTree):
+    """Doar owner-ul serverului poate folosi comenzile botului."""
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.guild and interaction.user.id == interaction.guild.owner_id:
+            return True
+        await interaction.response.send_message(
+            "Doar owner-ul serverului poate folosi botul.", ephemeral=True)
+        return False
+
+
 class Bot(discord.Client):
     def __init__(self):
         super().__init__(intents=intents)
-        self.tree = app_commands.CommandTree(self)
+        self.tree = OwnerOnlyTree(self)
 
     async def setup_hook(self):
         await self.tree.sync()
@@ -284,7 +295,7 @@ async def ping(interaction: discord.Interaction):
 @bot.tree.command(name="help", description="Lista de comenzi")
 async def help_cmd(interaction: discord.Interaction):
     await interaction.response.send_message(
-        "**Void Staff:** /ban, /kick, /clear\n**Admin:** /staff add|remove, /sync\n**Toti:** /ping, /help",
+        "**Doar owner-ul serverului:** /ban, /kick, /clear, /staff add|remove, /sync, /ping, /help",
         ephemeral=True,
     )
 
