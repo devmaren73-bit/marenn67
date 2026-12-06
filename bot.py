@@ -14,6 +14,10 @@ STAFF_ROLE_ALIASES = {"void staff"}
 SOURCE_RANKS = {"pc checker", "anticheater", "anticheater principal"}
 
 
+def log(*args):
+    print(*args, flush=True)  # flush ca sa apara imediat in logurile Render
+
+
 def find_role(guild: discord.Guild, names: set) -> discord.Role | None:
     """Rolul cu numele in `names` (litere mari/mici ignorate); daca sunt mai multe, cel cu cei mai multi membri."""
     matches = [r for r in guild.roles if r.name.strip().lower() in names]
@@ -64,7 +68,7 @@ async def ensure_staff_role(guild: discord.Guild) -> discord.Role | None:
             reason="Creat automat de bot",
         )
     except discord.Forbidden:
-        print(f"[{guild.name}] Nu pot crea rolul (lipseste Manage Roles).")
+        log(f"[{guild.name}] Nu pot crea rolul (lipseste Manage Roles).")
         return None
 
 
@@ -85,7 +89,7 @@ def staff_only():
 
 @bot.event
 async def on_ready():
-    print(f"Botul este online ca {bot.user} (id {bot.user.id})")
+    log(f"Botul este online ca {bot.user} (id {bot.user.id})")
     await bot.change_presence(activity=discord.Game("mrn pcchecker void | /help"))
     for guild in bot.guilds:
         await ensure_staff_role(guild)
@@ -108,24 +112,58 @@ async def ensure_member_role(guild: discord.Guild) -> discord.Role | None:
     try:
         return await guild.create_role(name=MEMBER_ROLE_NAME, reason="Creat automat de bot")
     except discord.Forbidden:
-        print(f"[{guild.name}] Nu pot crea rolul Member (lipseste Manage Roles).")
+        log(f"[{guild.name}] Nu pot crea rolul Member (lipseste Manage Roles).")
         return None
 
 
-async def sync_ranks(member: discord.Member):
+async def sync_ranks(member: discord.Member) -> str:
     """Cine are Pc checker/Anticheater/Anticheater Principal primeste Void staff + Member."""
     if member.bot:
-        return
+        return "bot"
     names = {r.name.strip().lower() for r in member.roles}
     if not (names & SOURCE_RANKS):
-        return
+        return "fara grad sursa"
     wanted = [await ensure_staff_role(member.guild), await ensure_member_role(member.guild)]
-    missing = [r for r in wanted if r and r not in member.roles]
-    if missing:
-        try:
-            await member.add_roles(*missing, reason="Grade automate (Pc checker/Anticheater)")
-        except discord.Forbidden:
-            print(f"[{member.guild.name}] Rolul botului trebuie sa fie deasupra rolurilor Void staff/Member.")
+    if not all(wanted):
+        return "nu pot crea/gasi rolurile"
+    missing = [r for r in wanted if r not in member.roles]
+    if not missing:
+        return "le are deja"
+    try:
+        await member.add_roles(*missing, reason="Grade automate (Pc checker/Anticheater)")
+        log(f"[{member.guild.name}] {member}: adaugat {[r.name for r in missing]}")
+        return "adaugat"
+    except discord.Forbidden:
+        log(f"[{member.guild.name}] FORBIDDEN pentru {member}: rolul botului trebuie sa fie deasupra rolurilor.")
+        return "blocat (rolul botului prea jos sau lipseste Manage Roles)"
+    except discord.HTTPException as e:
+        log(f"[{member.guild.name}] eroare {e.status} pentru {member}: {e}")
+        return f"eroare {e.status}"
+
+
+@bot.tree.command(name="sync", description="Da gradele automate tuturor acum (doar admin)")
+@app_commands.guild_only()
+@app_commands.default_permissions(administrator=True)
+@app_commands.checks.has_permissions(administrator=True)
+async def sync_cmd(interaction: discord.Interaction):
+    await interaction.response.defer(ephemeral=True)
+    guild = interaction.guild
+    if len(guild.members) < guild.member_count:
+        await guild.chunk()
+    counts: dict = {}
+    for m in guild.members:
+        res = await sync_ranks(m)
+        counts[res] = counts.get(res, 0) + 1
+    staff_role = find_role(guild, STAFF_ROLE_ALIASES)
+    member_role = find_role(guild, MEMBER_ROLE_ALIASES)
+    lines = [f"- {k}: {v}" for k, v in counts.items()]
+    await interaction.followup.send(
+        f"Membri vazuti: {len(guild.members)} din {guild.member_count}\n"
+        f"Rol staff: {staff_role.name if staff_role else 'LIPSA'} | Rol member: {member_role.name if member_role else 'LIPSA'}\n"
+        f"Rolul botului: {guild.me.top_role.name} (pozitia {guild.me.top_role.position})\n"
+        + "\n".join(lines),
+        ephemeral=True,
+    )
 
 
 @bot.event
@@ -142,7 +180,7 @@ async def on_member_join(member: discord.Member):
             try:
                 await member.add_roles(role, reason="Auto-role la intrare")
             except discord.Forbidden:
-                print(f"[{member.guild.name}] Rolul botului trebuie sa fie deasupra lui {MEMBER_ROLE_NAME}.")
+                log(f"[{member.guild.name}] Rolul botului trebuie sa fie deasupra lui {MEMBER_ROLE_NAME}.")
     channel = member.guild.system_channel
     if channel:
         await channel.send(f"Bine ai venit pe server, {member.mention}! 🎉")
@@ -152,7 +190,7 @@ async def on_member_join(member: discord.Member):
 async def on_error(interaction: discord.Interaction, error: app_commands.AppCommandError):
     msg = str(error) if isinstance(error, app_commands.CheckFailure) else "A aparut o eroare."
     if not isinstance(error, app_commands.CheckFailure):
-        print(error)
+        log(error)
     if interaction.response.is_done():
         await interaction.followup.send(msg, ephemeral=True)
     else:
@@ -241,7 +279,7 @@ async def ping(interaction: discord.Interaction):
 @bot.tree.command(name="help", description="Lista de comenzi")
 async def help_cmd(interaction: discord.Interaction):
     await interaction.response.send_message(
-        "**Void Staff:** /ban, /kick, /clear\n**Admin:** /staff add|remove\n**Toti:** /ping, /help",
+        "**Void Staff:** /ban, /kick, /clear\n**Admin:** /staff add|remove, /sync\n**Toti:** /ping, /help",
         ephemeral=True,
     )
 
