@@ -91,11 +91,15 @@ def staff_only():
 async def on_ready():
     log(f"Botul este online ca {bot.user} (id {bot.user.id})")
     await bot.change_presence(activity=discord.Game("mrn pcchecker void | /help"))
+    log(f"Servere: {[(g.name, g.member_count, len(g.members)) for g in bot.guilds]}")
     for guild in bot.guilds:
         await ensure_staff_role(guild)
         await ensure_member_role(guild)
+        counts: dict = {}
         for m in guild.members:
-            await sync_ranks(m)
+            res = await sync_ranks(m)
+            counts[res] = counts.get(res, 0) + 1
+        log(f"[{guild.name}] sync: {counts} | bot top role: {guild.me.top_role.name}")
 
 
 @bot.event
@@ -143,7 +147,6 @@ async def sync_ranks(member: discord.Member) -> str:
 
 @bot.tree.command(name="sync", description="Da gradele automate tuturor acum (doar admin)")
 @app_commands.guild_only()
-@app_commands.default_permissions(administrator=True)
 @app_commands.checks.has_permissions(administrator=True)
 async def sync_cmd(interaction: discord.Interaction):
     await interaction.response.defer(ephemeral=True)
