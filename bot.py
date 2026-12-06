@@ -71,7 +71,17 @@ class Bot(discord.Client):
                 return web.Response(text="mrn pcchecker void online")
 
             app = web.Application()
-            app.router.add_get("/", health)
+            site = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
+            if os.path.isdir(site):
+                # site-ul de sanctiuni (informativ) la adresa principala
+                async def index(_):
+                    return web.FileResponse(os.path.join(site, "index.html"))
+
+                app.router.add_get("/", index)
+                app.router.add_get("/health", health)
+                app.router.add_static("/", site, show_index=False)
+            else:
+                app.router.add_get("/", health)
             runner = web.AppRunner(app)
             await runner.setup()
             await web.TCPSite(runner, "0.0.0.0", int(port)).start()
