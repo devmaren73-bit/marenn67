@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admitere LEGION</title>
+<link rel="icon" href="/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Banner Void Romania sus, apoi o coloana centrata cu cate o intrebare pe ecran. */
+:root {
+  --bg: #120f1f;
+  --bg-2: #1b1630;
+  --panel: rgba(32, 26, 56, .72);
+  --line: rgba(167, 139, 250, .18);
+  --fg: #f4f1ff;
+  --muted: #a49cc4;
+  --accent: #a78bfa;
+  --accent-2: #8b5cf6;
+  --pass: #5ee0a0;
+  --fail: #ff6b81;
+  --sel: rgba(167, 139, 250, .14);
+  --display: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 420px at 20% -80px, rgba(139, 92, 246, .28), transparent 70%),
+    radial-gradient(700px 500px at 100% 30%, rgba(139, 92, 246, .12), transparent 70%),
+    linear-gradient(180deg, var(--bg-2), var(--bg) 520px);
+  background-color: var(--bg);
+  color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55; min-height: 100vh;
+  padding-block: 40px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.hero {
+  position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(120deg, #241a45 0%, #17122b 60%, #120f1f 100%);
+  padding: 28px 28px 92px; display: flex; flex-direction: column; gap: 6px;
+}
+.hero::after {
+  content: ""; position: absolute; right: -60px; top: -40px; width: 160px; height: 340px; transform: rotate(18deg);
+  border: 1px solid rgba(255,255,255,.08); border-radius: 18px; background: rgba(255,255,255,.025);
+}
+.hero-top { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; margin-bottom: 8px; }
+.logo { width: 46px; height: 46px; object-fit: contain; flex: none; filter: drop-shadow(0 4px 14px rgba(139,92,246,.5)); }
+.chip {
+  font: 600 10px var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+  border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); border-radius: 999px; padding: 5px 12px;
+}
+.hero h1 { margin: 0; position: relative; z-index: 1; font: 900 clamp(48px, 13vw, 84px)/.9 var(--display); letter-spacing: -.01em; text-transform: uppercase; color: #fff; }
+.hero .sub { position: relative; z-index: 1; margin: 0; font: 800 clamp(22px, 6vw, 36px)/1 var(--display); text-transform: uppercase; color: var(--accent); }
+.hero .pill {
+  position: relative; z-index: 1; align-self: flex-start; margin-top: 14px;
+  background: var(--accent); color: #1a1033; font: 600 14px var(--body); border-radius: 999px; padding: 7px 16px;
+}
+.skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 110px; pointer-events: none; }
+.skyline path, .skyline rect { fill: #0e0b1a; }
+.skyline .far rect { fill: #1f1838; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px;
+  display: flex; flex-direction: column; gap: 20px; backdrop-filter: blur(8px);
+  box-shadow: 0 20px 60px -30px rgba(139, 92, 246, .45);
+}
+h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 23px; line-height: 1.3; text-wrap: balance; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.rules li { display: flex; gap: 12px; color: var(--muted); }
+.rules li b { color: var(--fg); font-weight: 600; }
+.rules li::before { content: ""; width: 7px; height: 7px; margin-top: 9px; flex: none; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.parts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.part { border: 1px solid var(--line); background: rgba(167,139,250,.05); border-radius: 12px; padding: 12px 14px; }
+.part .n { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.part .t { font-weight: 600; }
+form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+label { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+input[type=text] {
+  font: inherit; color: var(--fg); background: rgba(10, 8, 20, .55); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 100%;
+}
+input[type=text]::placeholder { color: #6f6890; }
+input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.err { color: var(--fail); font-size: 14px; min-height: 1em; margin: 0; }
+button {
+  font: 800 14px var(--display); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: 0; border-radius: 999px; padding: 14px 26px;
+  box-shadow: 0 8px 24px -10px rgba(139, 92, 246, .8);
+}
+button:disabled { opacity: .35; cursor: not-allowed; }
+button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.progress { display: flex; flex-direction: column; gap: 8px; }
+.progress .meta { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); box-shadow: 0 0 12px var(--accent); transition: width .25s ease; }
+.opts { display: grid; gap: 10px; }
+.opt {
+  display: flex; gap: 14px; align-items: flex-start; text-align: left; text-transform: none; letter-spacing: 0;
+  font: 400 16px/1.45 var(--body); color: var(--fg); background: rgba(10, 8, 20, .35); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: none;
+}
+.opt:hover { border-color: rgba(167,139,250,.5); }
+.opt .k {
+  font-family: var(--mono); font-size: 13px; width: 26px; height: 26px; flex: none; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 50%; color: var(--muted);
+}
+.opt[aria-checked="true"] { border-color: var(--accent); background: var(--sel); }
+.opt[aria-checked="true"] .k { background: var(--accent); color: #1a1033; border-color: var(--accent); }
+.verdict { font-family: var(--display); font-weight: 900; font-size: 44px; letter-spacing: .12em; line-height: 1; margin: 0; }
+.verdict.pass { color: var(--pass); }
+.verdict.fail { color: var(--fail); }
+.stamp { border: 2px solid currentColor; border-radius: 12px; display: inline-block; padding: 8px 18px; transform: rotate(-2deg); text-shadow: 0 0 18px currentColor; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; }
+dt { color: var(--muted); font-size: 14px; }
+dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+.note { color: var(--muted); font-size: 14px; margin: 0; }
+footer { color: var(--muted); font-size: 12px; text-align: center; }
+@media (max-width: 480px) {
+  .card { padding: 20px; }
+  .hero { padding: 22px 20px 84px; }
+  .parts { grid-template-columns: 1fr; }
+  .verdict { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top"><img class="logo" src="/logo.webp" alt=""><span class="chip">Server FiveM</span></div>
+    <h1>Legion</h1>
+    <p class="sub">Void Romania</p>
+    <span class="pill">Test de admitere</span>
+    <svg class="skyline" viewBox="0 0 640 110" preserveAspectRatio="none" aria-hidden="true">
+      <g class="far">
+        <rect x="10" y="52" width="26" height="58"/><rect x="40" y="38" width="18" height="72"/><rect x="62" y="60" width="30" height="50"/>
+        <rect x="300" y="44" width="22" height="66"/><rect x="326" y="58" width="28" height="52"/><rect x="420" y="36" width="20" height="74"/>
+        <rect x="444" y="54" width="34" height="56"/><rect x="560" y="48" width="24" height="62"/><rect x="590" y="62" width="40" height="48"/>
+      </g>
+      <path d="M0 96 H640 V110 H0Z"/>
+      <path d="M150 110 L156 40 L160 40 L163 110Z M158 42 c-14 -6 -26 -4 -34 4 c10 -2 20 -2 34 -4 c-10 -10 -22 -12 -30 -10 c12 2 22 6 30 10 c4 -12 14 -18 26 -18 c-10 6 -18 12 -26 18 c12 -4 24 -2 32 6 c-12 -4 -22 -6 -32 -6Z"/>
+      <path d="M210 110 L214 58 L217 58 L219 110Z M215 60 c-10 -4 -20 -2 -26 3 c8 -2 16 -2 26 -3 c-6 -8 -16 -10 -22 -8 c8 2 16 4 22 8 c4 -8 10 -12 20 -12 c-8 4 -14 8 -20 12 c8 -2 18 0 24 4 c-8 -2 -16 -4 -24 -4Z"/>
+      <path d="M500 110 L505 30 L509 30 L512 110Z M507 32 c-16 -6 -28 -4 -36 4 c10 -2 22 -2 36 -4 c-10 -10 -24 -12 -32 -10 c12 2 24 6 32 10 c4 -12 16 -18 28 -18 c-10 6 -20 12 -28 18 c14 -4 26 -2 34 6 c-12 -4 -24 -6 -34 -6Z"/>
+    </svg>
+  </header>
+
+  <!-- ECRAN 1: identificare -->
+  <section class="card" id="screen-start">
+    <div class="eyebrow">Dosar candidat</div>
+    <h2>Completează datele și începe testul</h2>
+    <ul class="rules">
+      <li><span>Testul are <b>15 întrebări</b> cu un singur răspuns corect, în două subiecte.</span></li>
+      <li><span>La <b>3 răspunsuri greșite</b> testul se oprește și ești <b>picat</b>.</span></li>
+      <li><span>Nu te poți întoarce la o întrebare după ce ai confirmat răspunsul.</span></li>
+      <li><span>Rezultatul ajunge automat la conducerea LEGION.</span></li>
+    </ul>
+    <div class="parts">
+      <div class="part"><div class="n">Subiectul 1 · 10 întrebări</div><div class="t">Regulament LEGION</div></div>
+      <div class="part"><div class="n">Subiectul 2 · 5 întrebări</div><div class="t">Regulament OOC</div></div>
+    </div>
+    <form id="start-form" novalidate>
+      <div class="field">
+        <label for="f-name">Nume personaj (IC)</label>
+        <input type="text" id="f-name" autocomplete="off" maxlength="40" placeholder="ex. Andrei Popescu">
+      </div>
+      <div class="field">
+        <label for="f-id">ID server</label>
+        <input type="text" id="f-id" autocomplete="off" inputmode="numeric" maxlength="8" placeholder="ex. 1234">
+      </div>
+      <p class="err" id="start-err"></p>
+      <button type="submit" id="btn-start">Începe testul</button>
+    </form>
+  </section>
+
+  <!-- ECRAN 2: intrebare -->
+  <section class="card" id="screen-quiz" hidden>
+    <div class="progress">
+      <div class="meta"><span id="q-part"></span><span id="q-count"></span></div>
+      <div class="bar"><i id="q-bar" style="width:0"></i></div>
+    </div>
+    <h2 id="q-text"></h2>
+    <div class="opts" id="q-opts" role="radiogroup" aria-labelledby="q-text"></div>
+    <p class="err" id="q-err"></p>
+    <div class="row">
+      <span class="note" id="q-who"></span>
+      <button id="btn-next" disabled>Confirmă</button>
+    </div>
+  </section>
+
+  <!-- ECRAN 3: rezultat -->
+  <section class="card" id="screen-result" hidden>
+    <div class="eyebrow">Rezultat final</div>
+    <p class="verdict" id="r-verdict"><span class="stamp" id="r-stamp"></span></p>
+    <p class="note" id="r-msg"></p>
+    <dl>
+      <dt>Nume</dt><dd id="r-name"></dd>
+      <dt>ID</dt><dd id="r-id"></dd>
+      <dt>Subiectul 1</dt><dd id="r-p1"></dd>
+      <dt>Subiectul 2</dt><dd id="r-p2"></dd>
+      <dt>Greșeli</dt><dd id="r-wrong"></dd>
+      <dt>Data</dt><dd id="r-date"></dd>
+    </dl>
+  </section>
+
+  <footer>LEGION · Void Romania</footer>
+</div>
+
+<script>
+(function () {
+  var STORE_KEY = "legion-test-result-v2";
+  var test = null;      // raspunsul de la /api/legion/start
+  var state = { name: "", id: "", idx: 0, chosen: -1, busy: false };
+
+  function $(id) { return document.getElementById(id); }
+  function show(id) { ["screen-start", "screen-quiz", "screen-result"].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; } }
+  function save(r) { try { localStorage.setItem(STORE_KEY, JSON.stringify(r)); } catch (e) {} }
+
+  function api(path, body) {
+    return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) throw new Error(data.error || "Serverul nu răspunde. Încearcă din nou.");
+          return data;
+        });
+      }, function () { throw new Error("Nu am putut contacta serverul. Verifică internetul și încearcă din nou."); });
+  }
+
+  $("start-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (state.busy) return;
+    var name = $("f-name").value.trim().replace(/\s+/g, " ");
+    var id = $("f-id").value.trim();
+    var err = "";
+    if (name.length < 3 || name.indexOf(" ") === -1) err = "Scrie numele complet al personajului (prenume și nume).";
+    else if (!/^\d{1,8}$/.test(id)) err = "ID-ul trebuie să conțină doar cifre.";
+    $("start-err").textContent = err;
+    if (err) return;
+    state.busy = true; $("btn-start").disabled = true;
+    api("/api/legion/start", { name: name, sid: id }).then(function (data) {
+      test = data; state.name = name; state.id = id; state.idx = 0;
+      show("screen-quiz"); render();
+    }, function (ex) { $("start-err").textContent = ex.message; })
+      .then(function () { state.busy = false; $("btn-start").disabled = false; });
+  });
+
+  function render() {
+    var item = test.questions[state.idx];
+    var part = test.parts[item.part];
+    var pos = 0;
+    for (var i = 0; i <= state.idx; i++) if (test.questions[i].part === item.part) pos++;
+    $("q-part").textContent = part.name;
+    $("q-count").textContent = "Întrebarea " + pos + " / " + part.count;
+    $("q-bar").style.width = (state.idx / test.questions.length * 100) + "%";
+    $("q-text").textContent = item.q;
+    $("q-who").textContent = state.name + " · ID " + state.id;
+    $("q-err").textContent = "";
+    state.chosen = -1;
+    $("btn-next").disabled = true;
+    $("btn-next").textContent = state.idx === test.questions.length - 1 ? "Finalizează" : "Confirmă";
+    var box = $("q-opts");
+    box.innerHTML = "";
+    item.o.forEach(function (text, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt"; b.id = "opt-" + i;
+      b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
+      var k = document.createElement("span"); k.className = "k"; k.textContent = "ABCD"[i];
+      var t = document.createElement("span"); t.textContent = text;
+      b.appendChild(k); b.appendChild(t);
+      b.addEventListener("click", function () {
+        if (state.busy) return;
+        state.chosen = i;
+        Array.prototype.forEach.call(box.children, function (c, ci) { c.setAttribute("aria-checked", ci === i ? "true" : "false"); });
+        $("btn-next").disabled = false;
+      });
+      box.appendChild(b);
+    });
+  }
+
+  $("btn-next").addEventListener("click", function () {
+    if (state.chosen < 0 || state.busy) return;
+    state.busy = true; $("btn-next").disabled = true;
+    api("/api/legion/answer", { token: test.token, idx: state.idx, choice: state.chosen }).then(function (data) {
+      state.busy = false;
+      if (data.done) {
+        var r = data.result;
+        var d = new Date();
+        r.date = pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+        save(r);
+        showResult(r, false);
+      } else {
+        state.idx = data.idx;
+        render();
+      }
+    }, function (ex) {
+      state.busy = false; $("btn-next").disabled = false;
+      $("q-err").textContent = ex.message;
+    });
+  });
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  function showResult(r, fromStore) {
+    show("screen-result");
+    var passed = r.status === "ADMIS";
+    $("r-stamp").textContent = r.status;
+    $("r-verdict").className = "verdict " + (passed ? "pass" : "fail");
+    var early = r.answered < r.total;
+    var msg = passed
+      ? "Ai trecut testul scris. Rezultatul a fost trimis conducerii LEGION, care te va contacta pentru etapa următoare."
+      : "Ai acumulat " + r.wrong + " răspunsuri greșite" + (early ? ", iar testul s-a oprit" : "") + ". Poți reaplica după termenul stabilit de conducere.";
+    if (fromStore) msg = "Ai susținut deja testul pe acest dispozitiv. " + msg;
+    $("r-msg").textContent = msg;
+    $("r-name").textContent = r.name;
+    $("r-id").textContent = r.sid;
+    $("r-p1").textContent = r.s1 + " / " + r.s1_total + (early ? " (oprit)" : "");
+    $("r-p2").textContent = r.s2 + " / " + r.s2_total + (early ? " (oprit)" : "");
+    $("r-wrong").textContent = r.wrong + " / " + r.max_wrong + " permise";
+    $("r-date").textContent = r.date || "";
+  }
+
+  if (location.hash === "#reset") {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
+  var prev = load();
+  if (prev) showResult(prev, true); else show("screen-start");
+})();
+</script>
+</body>
+</html>
