@@ -5,6 +5,8 @@ import discord
 from discord import app_commands
 from dotenv import load_dotenv
 
+import legion_test
+
 load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
 STAFF_ROLE_NAME = "Void Staff"
@@ -63,7 +65,8 @@ class Bot(discord.Client):
 
     async def setup_hook(self):
         await self.tree.sync()
-        port = os.getenv("PORT")  # pentru hosturi gratuite de tip web service
+        # serverul web (site-ul de sanctiuni + testul LEGION); pe VPS fara PORT porneste pe 8080
+        port = os.getenv("PORT") or "8080"
         if port:
             from aiohttp import web
 
@@ -79,6 +82,7 @@ class Bot(discord.Client):
 
                 app.router.add_get("/", index)
                 app.router.add_get("/health", health)
+                legion_test.setup(app, self, site)  # testul LEGION la /legion
                 app.router.add_static("/", site, show_index=False)
             else:
                 app.router.add_get("/", health)
